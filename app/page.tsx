@@ -640,7 +640,7 @@ export default function Home() {
       {/* MODAL DE CERTIFICADOS */}
       {mostrarCertificados && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="certificados-title"
@@ -652,7 +652,7 @@ export default function Home() {
             className="absolute inset-0 cursor-default bg-slate-950/55 backdrop-blur-sm"
           />
 
-          <div className="relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_100px_rgba(15,23,42,0.25)]">
+          <div className="relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-4xl bg-white shadow-[0_30px_100px_rgba(15,23,42,0.25)]">
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 sm:px-8 sm:py-6">
               <div>
                 <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-orange-600">
