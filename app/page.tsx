@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState, type ReactNode } from 'react';
 import { Rouge_Script } from 'next/font/google';
 import {
   Printer,
@@ -22,6 +25,7 @@ import {
   ArrowRight,
   ExternalLink,
   Store,
+  X,
 } from 'lucide-react';
 
 const rougeScript = Rouge_Script({
@@ -33,7 +37,86 @@ const rougeScript = Rouge_Script({
 const WHATSAPP_URL = 'https://wa.me/56938827045';
 const MAPS_URL = 'https://maps.app.goo.gl/YaMSMZtCQhbGUjXKA';
 
+type Servicio = {
+  titulo: string;
+  desc: string;
+  icono: ReactNode;
+  popular?: boolean;
+  nuevo?: boolean;
+  detalle?: 'certificados';
+};
+
+type CategoriaCertificados = {
+  nombre: string;
+  descripcion: string;
+  icono: ReactNode;
+  iconBg: string;
+  iconColor: string;
+  tituloColor: string;
+  items: string[];
+};
+
+// Lista editable: agrega o quita certificados dentro de la categoría correspondiente.
+const certificadosPorCategoria: CategoriaCertificados[] = [
+  {
+    nombre: 'Registro Civil',
+    descripcion: 'Certificados y documentos del Registro Civil.',
+    icono: <FileText size={21} strokeWidth={2.2} />,
+    iconBg: 'bg-orange-100',
+    iconColor: 'text-orange-600',
+    tituloColor: 'text-orange-700',
+    items: ['Certificado de nacimiento','Certificado de antecedentes', 'Certificado de matrimonio', 'Certificado de defunción'],
+  },
+  {
+    nombre: 'Salud',
+    descripcion: 'Documentos relacionados con salud y previsión.',
+    icono: <CheckCircle2 size={21} strokeWidth={2.2} />,
+    iconBg: 'bg-cyan-50',
+    iconColor: 'text-cyan-600',
+    tituloColor: 'text-cyan-700',
+    items: ['Certificado de afiliación a Fonasa'],
+  },
+  {
+    nombre: 'AFP',
+    descripcion: 'Certificados relacionados con tu AFP.',
+    icono: <Briefcase size={21} strokeWidth={2.2} />,
+    iconBg: 'bg-yellow-50',
+    iconColor: 'text-yellow-600',
+    tituloColor: 'text-yellow-700',
+    items: ['Certificados de AFP', 'Certificado de cotizaciones'],
+  },
+  {
+    nombre: 'Otros trámites',
+    descripcion: 'Consulta por otros certificados y trámites que necesites.',
+    icono: <Layers size={21} strokeWidth={2.2} />,
+    iconBg: 'bg-slate-100',
+    iconColor: 'text-slate-600',
+    tituloColor: 'text-slate-700',
+    items: ['Cartola hogar', 'Certificado de estudios', 'Certificado alumno prioritario', 'Consulta inhabilidades'],
+  },
+];
+
+const certificadosDisponibles = certificadosPorCategoria.flatMap((categoria) => categoria.items);
+
 export default function Home() {
+  const [mostrarCertificados, setMostrarCertificados] = useState(false);
+
+  useEffect(() => {
+    const manejarEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMostrarCertificados(false);
+    };
+
+    if (mostrarCertificados) {
+      document.addEventListener('keydown', manejarEscape);
+      document.body.style.overflow = 'hidden';
+    }
+
+    return () => {
+      document.removeEventListener('keydown', manejarEscape);
+      document.body.style.overflow = '';
+    };
+  }, [mostrarCertificados]);
+
   const areas = [
     {
       titulo: 'Abarrotes',
@@ -64,7 +147,7 @@ export default function Home() {
     },
   ];
 
-  const servicios = [
+  const servicios: Servicio[] = [
     {
       titulo: 'Impresiones',
       desc: 'Color y blanco/negro en distintos tamaños.',
@@ -91,9 +174,10 @@ export default function Home() {
     },
     {
       titulo: 'Certificados',
-      desc: 'Descarga e impresión de certificados.',
+      desc: 'Te ayudamos a obtener, descargar e imprimir tus certificados.',
       icono: <CheckCircle2 size={29} strokeWidth={2.2} />,
       popular: true,
+      detalle: 'certificados',
     },
     {
       titulo: 'Plastificado',
@@ -397,6 +481,35 @@ export default function Home() {
                 </div>
                 <h3 className="mt-5 text-lg font-black leading-tight text-slate-950">{serv.titulo}</h3>
                 <p className="mt-2 text-sm font-medium leading-6 text-slate-500">{serv.desc}</p>
+
+                {serv.detalle === 'certificados' && (
+                  <div className="mt-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {certificadosDisponibles.slice(0, 3).map((certificado) => (
+                        <span
+                          key={certificado}
+                          className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-600 ring-1 ring-orange-100"
+                        >
+                          {certificado.replace('Certificado de ', '').replace('Certificados de ', '')}
+                        </span>
+                      ))}
+                      {certificadosDisponibles.length > 3 && (
+                        <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-100">
+                          +{certificadosDisponibles.length - 3} más
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMostrarCertificados(true)}
+                      className="group/link mt-4 inline-flex items-center gap-1.5 text-xs font-black text-orange-500 transition-colors hover:text-orange-600"
+                    >
+                      Ver certificados disponibles
+                      <ArrowRight size={14} className="transition-transform duration-200 group-hover/link:translate-x-0.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -523,6 +636,113 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* MODAL DE CERTIFICADOS */}
+      {mostrarCertificados && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="certificados-title"
+        >
+          <button
+            type="button"
+            aria-label="Cerrar ventana de certificados"
+            onClick={() => setMostrarCertificados(false)}
+            className="absolute inset-0 cursor-default bg-slate-950/55 backdrop-blur-sm"
+          />
+
+          <div className="relative z-10 flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_100px_rgba(15,23,42,0.25)]">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5 sm:px-8 sm:py-6">
+              <div>
+                <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-orange-600">
+                  Servicio de certificados
+                </span>
+                <h2 id="certificados-title" className="mt-3 text-2xl font-black text-slate-950 sm:text-3xl">
+                  Certificados disponibles
+                </h2>
+                <p className="mt-2 max-w-lg text-sm font-medium leading-6 text-slate-500">
+                  Te ayudamos a obtenerlos, descargarlos e imprimirlos en la tienda.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMostrarCertificados(false)}
+                aria-label="Cerrar"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-orange-100 hover:text-orange-600"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-6 py-6 sm:px-8 sm:py-7">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {certificadosPorCategoria.map((categoria) => (
+                  <section
+                    key={categoria.nombre}
+                    className="rounded-3xl border border-slate-100 bg-slate-50/70 p-5 ring-1 ring-black/2"
+                    aria-labelledby={`categoria-${categoria.nombre.replace(/\s+/g, '-').toLowerCase()}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${categoria.iconBg} ${categoria.iconColor}`}>
+                        {categoria.icono}
+                      </div>
+                      <div>
+                        <h3
+                          id={`categoria-${categoria.nombre.replace(/\s+/g, '-').toLowerCase()}`}
+                          className={`text-base font-black ${categoria.tituloColor}`}
+                        >
+                          {categoria.nombre}
+                        </h3>
+                        <p className="mt-0.5 text-xs font-medium leading-5 text-slate-500">
+                          {categoria.descripcion}
+                        </p>
+                      </div>
+                    </div>
+
+                    {categoria.items.length > 0 ? (
+                      <ul className="mt-4 space-y-2.5">
+                        {categoria.items.map((certificado) => (
+                          <li key={certificado} className="flex items-start gap-2.5 text-sm font-bold leading-5 text-slate-700">
+                            <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-green-600" strokeWidth={2.4} />
+                            <span>{certificado}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="mt-4 rounded-2xl bg-white px-4 py-3 text-xs font-semibold leading-5 text-slate-500 ring-1 ring-slate-100">
+                        ¿Buscas otro certificado? Consúltanos y te indicaremos si podemos ayudarte.
+                      </div>
+                    )}
+                  </section>
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-3xl bg-orange-50 p-5 ring-1 ring-orange-100 sm:p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-black text-slate-900">¿Necesitas otro certificado?</p>
+                    <p className="mt-1 text-sm font-medium leading-6 text-slate-500">
+                      Consúltanos y te indicaremos si podemos ayudarte.
+                    </p>
+                  </div>
+
+                  <a
+                    href={`${WHATSAPP_URL}?text=${encodeURIComponent('Hola, quisiera consultar por un certificado.')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-orange-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-orange-200/70 transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-600"
+                  >
+                    Consultar por WhatsApp
+                    <ArrowRight size={16} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FOOTER */}
       <footer className="bg-slate-950 px-4 py-10 text-slate-400 sm:px-6">
